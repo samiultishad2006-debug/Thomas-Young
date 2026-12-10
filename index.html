@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Young’s Double-Slit Experiment</title>
+<meta name="claude:search" content="Interactive physics learning site about Young’s double-slit experiment. Includes a live wave simulator, fringe-width calculator, interference lab, single-photon simulator, quiz, presentation mode and a birthday tribute page. Dark glassmorphism science dashboard.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Fraunces:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050816;--tx:#e6ecff;--mu:#93a0c8;--c1:#38bdf8;--c2:#8b5cf6;--c3:#22d3ee;--gl:rgba(255,255,255,.06);--bd:rgba(140,170,255,.2);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light;--bg:#eef3ff;--tx:#0d1530;--mu:#4a5680;--gl:rgba(255,255,255,.75);--bd:rgba(60,80,160,.22)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:radial-gradient(900px 500px at 85% -5%,rgba(139,92,246,.25),transparent),radial-gradient(800px 500px at 0 30%,rgba(56,189,248,.12),transparent),var(--bg);color:var(--tx);font:16px/1.65 Sora,system-ui,sans-serif}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:var(--gl);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd)}
+nav b{white-space:nowrap;margin-right:8px}nav .l{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav a{color:var(--mu);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:8px;white-space:nowrap}nav a:hover{color:var(--tx);background:var(--gl)}
+section{max-width:1100px;margin:auto;padding:84px 20px 30px}
+h1{font-size:clamp(2.2rem,7vw,4.6rem);line-height:1.05;margin:0 0 14px;letter-spacing:-.03em}h2{font-size:clamp(1.5rem,4vw,2.3rem);margin:0 0 10px}h3{margin:.2em 0}
+p{color:var(--mu);max-width:70ch}.g{background:var(--gl);border:1px solid var(--bd);backdrop-filter:blur(14px);border-radius:18px;padding:20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.btn{cursor:pointer;border:1px solid var(--c1);color:var(--tx);background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(139,92,246,.3));padding:9px 16px;border-radius:12px;font:inherit;font-size:.88rem;transition:.2s}
+.btn:hover{box-shadow:0 0 22px rgba(56,189,248,.55);transform:translateY(-1px)}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+canvas{width:100%;display:block;border-radius:12px;background:#000}
+input[type=range]{width:100%;accent-color:var(--c1)}label{font-size:.82rem;color:var(--mu);display:block}
+input[type=number],select{background:rgba(0,0,0,.25);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px;font:inherit;width:100%}
+.f{font-family:Fraunces,serif;font-size:1.5rem;color:var(--c3);margin:8px 0}.hl{color:var(--c3)}.err{color:#fb7185}
+.big{font-size:2.2rem;font-weight:700;color:var(--c1)}pre{white-space:pre-wrap;font:inherit;color:var(--mu);margin:0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}.opt.ok{border-color:#34d399;background:rgba(52,211,153,.25)}.opt.no{border-color:#fb7185;background:rgba(251,113,133,.25)}
+.bar{height:6px;border-radius:9px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));transition:.3s}
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative}#hero canvas{position:absolute;inset:0;height:100%;opacity:.55;border-radius:0;z-index:-1}
+.tag{color:var(--c3);font-size:.9rem}.team .g{text-align:center}.av{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center;font-size:1.6rem;font-weight:700;color:#fff}
+#pres{position:fixed;inset:0;z-index:60;background:radial-gradient(900px 600px at 70% 0,#2a1f6b,#050816 70%);display:none;color:#e6ecff;padding:env(safe-area-inset-top,0px) 0 0}
+#pres.on{display:flex;flex-direction:column}#sl{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6vw;animation:in .5s}
+#sl h2{font-size:clamp(2rem,6vw,4.4rem)}#sl p{font-size:clamp(1.1rem,2.6vw,2rem);color:#b9c4ee;max-width:32em}@keyframes in{from{opacity:0;transform:translateX(40px)}}
+#pc{display:flex;gap:10px;align-items:center;padding:14px 20px}#pc .bar{flex:1}
+#cta{text-align:center;padding:110px 20px}#cta .btn{font-size:1.1rem;padding:16px 28px;animation:pulse 2s infinite;border-color:#f5c451}
+@keyframes pulse{50%{box-shadow:0 0 34px rgba(245,196,81,.7)}}
+#bd{position:fixed;inset:0;z-index:80;display:none;overflow:auto;background:radial-gradient(900px 700px at 50% 0,#5a3d05,#1d1200 55%,#060400);color:#fff0c8;text-align:center}
+#bd.on{display:block;animation:fade 1.2s}@keyframes fade{from{opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;border-radius:0;background:transparent;height:100%}
+#bd .in{position:relative;z-index:2;max-width:760px;margin:auto;padding:60px 20px 80px}
+.gold{font-family:Fraunces,serif;background:linear-gradient(90deg,#f5c451,#fff3b0,#e8a317,#fff3b0,#f5c451);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}@keyframes sh{to{background-position:200%}}
+#bd h1{font-size:clamp(2rem,7vw,4rem)}#nm span{display:inline-block;opacity:0;animation:up .7s forwards}@keyframes up{from{opacity:0;transform:translateY(24px) scale(.6)}to{opacity:1;transform:none}}
+.ph{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0 20px}.ph img{width:min(42vw,230px);aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:3px solid #f5c451;box-shadow:0 0 40px rgba(245,196,81,.45)}
+.msg{font-family:Fraunces,serif;font-size:1.15rem;line-height:1.8;color:#ffeab5;margin:.9em auto;opacity:0;animation:up 1s forwards}
+.fl{animation:fl .18s infinite alternate;transform-origin:50% 100%}@keyframes fl{to{transform:scale(1.15,.85) rotate(4deg)}}
+.dot{position:fixed;width:6px;height:6px;border-radius:50%;background:#f5c451;box-shadow:0 0 10px #f5c451;animation:fy linear infinite;z-index:1}@keyframes fy{from{transform:translateY(105vh)}to{transform:translateY(-10vh)}}
+ 
+h1,.ttl{background:linear-gradient(100deg,#fff 0%,#7dd3fc 40%,#a78bfa 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=light] h1,:root[data-theme=light] .ttl{background:linear-gradient(100deg,#0d1530,#2563eb 50%,#7c3aed);-webkit-background-clip:text;background-clip:text}
+h2{display:flex;align-items:center;gap:12px}h2:before{content:"";width:6px;height:1.1em;border-radius:4px;background:linear-gradient(var(--c1),var(--c2));box-shadow:0 0 16px var(--c1)}
+.g{transition:.25s;box-shadow:0 10px 40px rgba(0,0,0,.25)}.g:hover{border-color:var(--c1);box-shadow:0 0 30px rgba(56,189,248,.18),0 10px 40px rgba(0,0,0,.25)}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:-1;pointer-events:none;animation:fy2 14s ease-in-out infinite alternate}@keyframes fy2{to{transform:translate(60px,-50px)}}
+#wl{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;background:radial-gradient(800px 600px at 50% 40%,#1b1a5a,#050816 70%);color:#e6ecff;transition:opacity .9s,visibility .9s;padding:20px}
+#wl.out{opacity:0;visibility:hidden}.rg{position:absolute;left:50%;top:42%;width:10px;height:10px;margin:-5px;border:1.5px solid rgba(56,189,248,.55);border-radius:50%;animation:rg 6s linear infinite}
+@keyframes rg{to{transform:scale(90);opacity:0}}#wl .w{position:relative;z-index:2}
+#wt span{display:inline-block;opacity:0;animation:up .8s forwards;font-size:clamp(3rem,13vw,8rem);font-weight:700;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#7dd3fc 60%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(56,189,248,.5))}
+#wl .s{opacity:0;animation:up 1s 1.4s forwards}#wl .b{opacity:0;animation:up 1s 2.2s forwards}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+ 
+#bd{overflow:hidden}
+#bd .in{height:100%;max-width:820px;display:flex;flex-direction:column;justify-content:center;padding:14px 20px;box-sizing:border-box}
+#bd h1{font-size:clamp(1.5rem,6vh,3.2rem);margin:.1em 0 .2em}
+#bd h2{font-size:clamp(1rem,3.4vh,1.7rem);margin:.1em 0}
+#bd .msg{font-size:clamp(.82rem,2.2vh,1.1rem);line-height:1.42;margin:.3em auto}
+#bd #ms{margin-top:8px!important}
+#bd #ty{margin-top:10px!important;font-size:clamp(1rem,3.2vh,1.6rem)}
+#bd .ph{margin:4px 0 6px}
+#bd .ph img{width:min(26vw,150px)!important;height:auto}
+#bd .row{margin:8px 0 0}
+.sv-stage{background:#000;border-radius:16px;border:1px solid var(--bd);overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.sv-stage img{width:100%;height:100%;object-fit:contain;display:block}
+.sv-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:16px 0}
+.sv-ctrl .btn{min-width:110px}
+.sv-thumbs{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:thin}
+.sv-thumbs img{width:150px;flex:0 0 auto;border-radius:8px;border:2px solid transparent;cursor:pointer;opacity:.6;transition:.2s}
+.sv-thumbs img.on,.sv-thumbs img:hover{border-color:var(--c1);opacity:1}
+.svbd{position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4% 6%;box-sizing:border-box;overflow:hidden;background:radial-gradient(900px 600px at 50% 0,#5a3d05,#1d1200 60%,#060400);color:#fff0c8;font-family:Fraunces,Georgia,serif}
+.svbd-eye{font-family:Sora,system-ui,sans-serif;font-size:clamp(.6rem,1.4vw,.95rem);letter-spacing:.2em;text-transform:uppercase;color:#f5c451;margin:0}
+.svbd-h{font-size:clamp(1.1rem,3.6vw,2.6rem);margin:.2em 0;background:linear-gradient(90deg,#f5c451,#fff3b0,#e8a317,#fff3b0,#f5c451);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.svbd-name{font-family:Sora,system-ui,sans-serif;font-size:clamp(.8rem,2vw,1.3rem);color:#f5c451;letter-spacing:.08em;margin:.2em 0}
+.svbd-role{font-size:clamp(.6rem,1.2vw,.85rem);color:#e8c777;margin:0 0 .6em}
+.svbd-msgs p{font-size:clamp(.62rem,1.35vw,1rem);line-height:1.42;color:#ffeab5;margin:.25em auto;max-width:44em}
+.sv-thumbs .svt-txt{flex:0 0 auto;width:150px;display:grid;place-items:center;border-radius:8px;border:2px solid transparent;cursor:pointer;opacity:.6;background:radial-gradient(circle at 50% 0,#5a3d05,#1d1200);color:#f5c451;font-family:Sora,system-ui,sans-serif;font-size:.8rem;min-height:84px}
+.sv-thumbs .svt-txt.on,.sv-thumbs .svt-txt:hover{border-color:var(--c1);opacity:1}
+.sv-stage{position:relative}
+.svbd{position:absolute;inset:0;display:none;background:radial-gradient(900px 600px at 50% 0,#5a3d05,#1d1200 60%,#060400);color:#fff0c8;text-align:center;overflow:hidden;z-index:3}
+.svbd.on{display:block}
+.svbd .in{position:relative;z-index:2;height:100%;box-sizing:border-box;padding:2% 4%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;font-family:Fraunces,serif}
+.svbd .sb-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.svbd .dot{position:absolute}
+.svbd .gold{font-size:clamp(.9rem,3vw,2.2rem);margin:.15em 0;line-height:1.15}
+.svbd h1.gold{font-size:clamp(1rem,3.6vw,2.6rem)}
+.svbd .ph{margin:0 0 .3em;display:flex;justify-content:center;gap:12px}
+.svbd .ph img{width:min(13vw,120px)!important;height:auto!important}
+.svbd .ph svg{width:min(13vw,120px)!important;height:auto!important}
+.svbd .sb-role{font-size:clamp(.5rem,1.1vw,.85rem);color:#e8c777;margin:0 0 .4em}
+.svbd .sb-nm span{display:inline-block;opacity:0;animation:up .7s forwards}
+.svbd .msg{font-size:clamp(.55rem,1.2vw,.95rem);line-height:1.38;margin:.2em auto;max-width:48em;opacity:0;animation:up 1s forwards}
+.svbd .sb-ty{opacity:0;font-size:clamp(.7rem,1.8vw,1.3rem)!important;margin-top:.4em!important}
+ 
+.svbd .in{position:absolute;left:50%;top:50%;width:1100px;height:620px;box-sizing:border-box;padding:22px 48px;display:flex;flex-direction:column;justify-content:center;align-items:center;transform:translate(-50%,-50%) scale(var(--s,.6));transform-origin:50% 50%;overflow:visible}
+.svbd .ph{margin:0 0 6px;display:flex;justify-content:center;gap:18px}
+.svbd .ph img{width:124px!important;height:155px!important;object-fit:cover;border-radius:16px;border:3px solid #f5c451;box-shadow:0 0 36px rgba(245,196,81,.45)}
+.svbd .ph svg{width:150px!important;height:auto!important}
+.svbd h1.gold{font-size:54px;margin:0 0 4px;line-height:1.1}
+.svbd .sb-nm{font-size:30px;letter-spacing:.08em;margin:0 0 4px}
+.svbd .sb-role{font-size:17px;color:#e8c777;margin:0 0 10px}
+.svbd .msg{font-size:19px;line-height:1.4;margin:.25em auto;max-width:880px;color:#ffeab5}
+.svbd .sb-ty{font-size:30px!important;margin-top:14px!important}
+ 
+.svbd .in{display:grid!important;grid-template-columns:600px 440px;gap:26px;align-items:center;justify-content:center;padding:20px 26px!important;flex-direction:initial!important}
+.svbd .sb-left{display:flex;align-items:center;justify-content:center}
+.svbd .sb-poster{width:600px;height:auto;display:block;border-radius:14px;box-shadow:0 0 40px rgba(56,189,248,.35)}
+.svbd .sb-right{text-align:left;display:flex;flex-direction:column;justify-content:center;height:100%}
+.svbd .sb-nm{font-size:28px!important;letter-spacing:.06em;margin:0 0 4px!important;text-align:left}
+.svbd .sb-role{font-size:14px!important;color:#e8c777;margin:0 0 10px!important;text-align:left}
+.svbd .msg{font-size:16px!important;line-height:1.42!important;margin:.3em 0!important;max-width:none!important;text-align:left}
+.svbd .sb-ty{font-size:22px!important;margin-top:12px!important;text-align:left}
+ 
+.svbd .sb-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.svbd .sb-eq{position:absolute;bottom:-40px;z-index:1;pointer-events:none;font-family:"Times New Roman",serif;font-style:italic;font-size:22px;color:#f5c451;opacity:0;text-shadow:0 0 14px rgba(245,196,81,.7);white-space:nowrap;animation:eqrise 11s linear infinite}
+@keyframes eqrise{0%{transform:translateY(0);opacity:0}15%{opacity:.55}85%{opacity:.4}100%{transform:translateY(-640px);opacity:0}}
+.svbd .sb-eq.b{color:#7dd3fc;text-shadow:0 0 14px rgba(125,211,252,.7)}
+.svbd .sb-eq.c{color:#c4b5fd;text-shadow:0 0 14px rgba(196,181,253,.7)}
+</style></head><body>
+<div id="wl"><div id="rgs"></div><div class="w"><div style="color:#22d3ee;letter-spacing:.3em;font-size:.85rem" class="s">DAFFODIL INTERNATIONAL UNIVERSITY</div><div id="wt" aria-label="Welcome"></div>
+<h2 class="s" style="justify-content:center;font-weight:300;font-size:clamp(1.2rem,4vw,2rem);margin:6px 0 14px">to Young’s Double-Slit Experiment</h2>
+<p class="s" style="margin:0 auto 26px">Explore the wave nature of light, step by step.<br>Samiul · Tamim · Pranto · Lalalon · Nihal</p>
+<button class="btn b" id="we" style="font-size:1.05rem;padding:14px 30px">Enter the experiment</button></div></div>
+<div class="orb" style="width:380px;height:380px;background:#8b5cf6;top:10%;left:-100px"></div><div class="orb" style="width:340px;height:340px;background:#22d3ee;bottom:5%;right:-90px;animation-delay:-6s"></div>
+<nav><b>Young’s Slits</b><div class="l"><a href="#intro">Intro</a><a href="#history">History</a><a href="#setup">Setup</a><a href="#interf">Interference</a><a href="#math">Math</a><a href="#calc">Calculator</a><a href="#sim">Simulator</a><a href="#lab">Lab</a><a href="#duality">Duality</a><a href="#photon">Photons</a><a href="#apps">Applications</a><a href="#quiz">Quiz</a><a href="#slides">Slides</a><a href="#team">Team</a></div>
+<button class="btn" onclick="pres(1)">Present</button><button class="btn" id="th" aria-label="Toggle light or dark mode">☾</button></nav>
+ 
+<section id="hero"><canvas id="hc"></canvas>
+<div class="tag">Daffodil International University · Software Engineering</div>
+<h1>Young’s<br>Double-Slit Experiment</h1>
+<p style="font-size:1.2rem">Exploring the wave nature of light and the foundations of quantum physics.</p>
+<div class="row"><a class="btn" href="#sim" style="text-decoration:none">Open the simulator</a><a class="btn" href="#calc" style="text-decoration:none">Try the calculator</a></div>
+<p>Samiul · Tamim · Pranto · Lalalon · Nihal</p></section>
+ 
+<section id="intro"><h2>Introduction</h2><div class="grid"><div class="g"><h3>The experiment</h3><p>Coherent light passes through two narrow, closely spaced slits. The two emerging waves overlap and form alternating bright and dark fringes on a screen.</p></div><div class="g"><h3>Why it matters</h3><p>Fringes can only come from waves adding and cancelling. The experiment gave strong evidence that light is a wave, and later became a key demonstration of quantum behaviour.</p></div></div></section>
+ 
+<section id="history"><h2>Thomas Young</h2><div class="g"><p>Thomas Young (1773–1829) was an English physician and polymath. Around 1801 he showed that light from two slits produces interference fringes, supporting the wave theory of light over a purely particle picture. He also measured wavelengths of light from the fringe spacing.</p></div></section>
+ 
+<section id="setup"><h2>Experimental setup</h2><div class="g"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Source, double slit and screen"><rect width="640" height="220" fill="#000" rx="12"/><circle cx="50" cy="110" r="10" fill="#38bdf8"/><text x="22" y="150" fill="#93a0c8" font-size="12">Source</text><g stroke="#8b5cf6" stroke-width="3"><path d="M250 20v70M250 100v20M250 130v70"/></g><text x="200" y="215" fill="#93a0c8" font-size="12">Barrier (2 slits, d)</text><path d="M60 110L250 95M60 110L250 125" stroke="#38bdf8" opacity=".6"/><path d="M250 95L580 110M250 125L580 110M250 95L580 60M250 125L580 160" stroke="#22d3ee" opacity=".5"/><rect x="580" y="10" width="8" height="200" fill="#e6ecff"/><text x="520" y="215" fill="#93a0c8" font-size="12">Screen</text><path d="M255 90v40" stroke="#f5c451"/><text x="262" y="114" fill="#f5c451" font-size="12">d</text><path d="M250 190H580" stroke="#f5c451"/><text x="400" y="185" fill="#f5c451" font-size="12">D</text></svg>
+<p>A monochromatic source illuminates a barrier with two narrow slits separated by <b>d</b>. An observation screen sits at distance <b>D</b>. Each slit acts as a new source of waves.</p></div></section>
+ 
+<section id="interf"><h2>How it works: constructive and destructive interference</h2><div class="grid"><div class="g"><h3>Constructive → bright fringe</h3><p>Crest meets crest, so amplitudes add.</p><div class="f">d sinθ = mλ</div></div><div class="g"><h3>Destructive → dark fringe</h3><p>Crest meets trough, so amplitudes cancel.</p><div class="f">d sinθ = (m + ½)λ</div></div></div></section>
+ 
+<section id="math"><h2>Mathematical explanation</h2><div class="g"><p>For small angles, the fringe position on the screen is y<sub>m</sub> = mλD/d. Neighbouring bright (or dark) fringes are separated by the fringe width:</p><div class="f">β = λD / d</div><p>Longer wavelength, larger D or smaller d spread the fringes further apart.</p></div></section>
+ 
+<section id="calc"><h2>Physics calculator</h2><div class="g"><div class="grid">
+<div><label>Wavelength λ</label><div class="row"><input id="c0" type="number" value="600" step="any"><select id="u0"><option>nm</option><option>μm</option><option>mm</option><option>m</option></select></div></div>
+<div><label>Slit separation d</label><div class="row"><input id="c1" type="number" value="0.30" step="any"><select id="u1"><option>nm</option><option>μm</option><option selected>mm</option><option>m</option></select></div></div>
+<div><label>Screen distance D</label><div class="row"><input id="c2" type="number" value="1.5" step="any"><select id="u2"><option>nm</option><option>μm</option><option>mm</option><option selected>m</option></select></div></div></div>
+<div class="row"><button class="btn" onclick="ex()">Load presentation example</button></div>
+<div class="big" id="cr"></div><pre id="cs"></pre></div></section>
+ 
+<section id="sim"><h2>Live double-slit simulation</h2><div class="g"><canvas id="sc" width="360" height="200"></canvas>
+<div class="grid" style="margin-top:12px"><div><label>Wavelength: <span id="v0"></span> nm</label><input id="s0" type="range" min="400" max="700" value="550"></div><div><label>Slit separation: <span id="v1"></span> mm</label><input id="s1" type="range" min="0.1" max="1" step="0.01" value="0.4"></div><div><label>Screen distance: <span id="v2"></span> m</label><input id="s2" type="range" min="0.5" max="3" step="0.1" value="1.5"></div><div><label>Speed: <span id="v3"></span>×</label><input id="s3" type="range" min="0.2" max="3" step="0.1" value="1"></div></div>
+<div class="row"><button class="btn" id="pp">Pause</button><button class="btn" id="rs">Reset</button><span class="hl" id="sb"></span></div>
+<p>Left: plane wave reaching the barrier. Right edge: intensity on the screen (bright and dark fringes). Visual scale is schematic; the fringe width readout uses β = λD/d.</p></div></section>
+ 
+<section id="lab"><h2>Wave interference laboratory</h2><div class="g"><canvas id="lc" width="600" height="220"></canvas><label>Phase difference: <span id="lp"></span>°</label><input id="ls" type="range" min="0" max="360" value="0"><div class="row"><button class="btn" onclick="lp(0)">Crest meets crest (0°)</button><button class="btn" onclick="lp(180)">Crest meets trough (180°)</button></div><div id="lr" class="hl"></div></div></section>
+ 
+<section id="duality"><h2>Wave–particle duality</h2><div class="g"><p>Light is detected as discrete photons, yet many photons build up an interference pattern, a wave property. This forces a quantum description in which each photon is described by a wave of probability.</p></div></section>
+ 
+<section id="photon"><h2>Quantum single-photon experiment</h2><div class="g"><canvas id="pc2" width="600" height="260"></canvas><div class="row"><button class="btn" onclick="ph(8)">8 Photons</button><button class="btn" onclick="ph(60)">60 Photons</button><button class="btn" onclick="ph(300)">300 Photons</button><button class="btn" onclick="ph(900)">900 Photons</button><button class="btn" onclick="phr()">Reset Experiment</button></div>
+<div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wp"> Measure which slit each photon used</label><span class="hl" id="pn"></span></div>
+<p id="pt"></p></div></section>
+ 
+<section id="apps"><h2>Modern applications</h2><div class="grid"><div class="g"><h3>Optical interferometry</h3><p>Interference fringes reveal tiny differences in path length or surface shape.</p></div><div class="g"><h3>Gravitational-wave detection</h3><p>Large interferometers detect minute changes in arm length by watching fringe shifts.</p></div><div class="g"><h3>Wavelength and distance measurement</h3><p>Fringe spacing gives λ or distance through β = λD/d.</p></div><div class="g"><h3>Testing optical components</h3><p>Fringe patterns show whether lenses and mirrors are flat or smooth.</p></div></div></section>
+ 
+<section id="quiz"><h2>Physics quiz</h2><div class="g"><div class="bar"><i id="qb"></i></div><p id="qp"></p><h3 id="qq"></h3><div id="qo"></div><p id="qe"></p><div class="row"><button class="btn" id="qn" style="display:none"></button><button class="btn" onclick="qr()">Restart quiz</button></div></div></section>
+ 
+<section id="concl"><h2>Conclusion</h2><div class="g"><p>Young’s double-slit experiment shows that light interferes like a wave, gives a simple formula β = λD/d for measuring wavelength, and with single photons it reveals the quantum nature of light.</p></div></section>
+ 
+<section id="slides"><h2>Presentation Slides</h2>
+<p>Full slides, exactly as presented. Use the arrows or keys to move through them.</p>
+<div class="sv">
+<div class="sv-stage"><img id="svimg" alt="Presentation slide" src=""><div class="svbd" id="svbd">
+<canvas class="sb-bg" id="sbbg"></canvas>
+<canvas class="sb-fx" id="sbfx"></canvas>
+<div class="in">
+<div class="sb-left"><img class="sb-poster" src="IMAGE_DATA_HERE" alt="Happy Birthday poster for Sir"></div>
+<div class="sb-right">
+<h2 class="gold sb-nm" id="sbnm"></h2>
+<p class="sb-role">Lecturer, Physics · Daffodil International University</p>
+<div id="sbms"></div>
+<h2 class="gold sb-ty" id="sbty"></h2>
+</div>
+</div>
+</div>
+<div class="sv-ctrl"><button class="btn" id="svp">‹ Prev</button><span id="svn" class="hl"></span><button class="btn" id="svx">Next ›</button><button class="btn" id="svf">Full screen</button></div>
+<div class="sv-thumbs" id="svt"></div>
+</div>
+<script>
+(function(){
+const SL=["IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE", "IMAGE_DATA_HERE"];
+const BD=SL.length;
+const MS=["Dear MD. Rony Hossain Sir,","Happy Birthday!","Your knowledge, guidance, and inspiration make learning more meaningful.","Thank you for teaching us not only the principles of Physics but also the importance of curiosity, creativity, and scientific thinking.","May your life be filled with happiness, good health, success, and countless beautiful moments.","With respect and gratitude,","Your Students ❤️"];
+let i=0,raf=0,bgRaf=0,dotsEl=[];
+const img=document.getElementById('svimg'),bdEl=document.getElementById('svbd'),n=document.getElementById('svn'),t=document.getElementById('svt');
+const fx=document.getElementById('sbfx'),nm=document.getElementById('sbnm'),ms=document.getElementById('sbms'),ty=document.getElementById('sbty');
+for(let k=0;k<=BD;k++){
+  const b=document.createElement(k<BD?'img':'div');
+  if(k<BD){b.src=SL[k];b.alt='Slide '+(k+1)}else{b.className='svt-txt';b.textContent='Birthday'}
+  b.onclick=()=>go(k);t.appendChild(b);
+}
+function fitBd(){bdEl.style.setProperty('--s',(bdEl.clientWidth/1100).toFixed(4))}
+window.addEventListener('resize',()=>{if(bdEl.classList.contains('on'))fitBd()});
+let typing=0;
+const sleepT=ms=>new Promise(r=>setTimeout(r,ms));
+function typeText(el,text,speed,token){return new Promise(res=>{let k=0;el.textContent='';const tick=()=>{if(token!==typing)return res();el.textContent=text.slice(0,k++);if(k<=text.length)setTimeout(tick,speed);else res()};tick()})}
+function bdStart(){
+  bdEl.classList.add('on');fitBd();
+  const token=++typing;
+  nm.style.animation='none';nm.style.opacity='1';nm.textContent='';
+  ty.style.animation='none';ty.style.opacity='1';ty.textContent='';
+  ms.innerHTML='';
+  const ps=MS.map(()=>{const p=document.createElement('p');p.className='msg';p.style.animation='none';p.style.opacity='1';p.textContent='';ms.appendChild(p);return p});
+  // ---- physics background: two coherent sources and their ripples, plus floating equations ----
+  const bg=document.getElementById('sbbg'),bx=bg.getContext('2d');bg.width=bdEl.clientWidth;bg.height=bdEl.clientHeight;
+  const EQS=['Δx = nλ','β = λD/d','E = hf','λ = h/p','I ∝ cos²(φ/2)','Δ = d sin θ','c = fλ','(n + ½)λ'];
+  EQS.forEach((q,k)=>{const e=document.createElement('div');e.className='sb-eq'+(k%3===1?' b':k%3===2?' c':'');e.textContent=q;e.style.left=(4+Math.random()*92)+'%';e.style.animationDelay=(-k*1.4)+'s';e.style.animationDuration=(9+Math.random()*5)+'s';bdEl.appendChild(e);dotsEl.push(e)});
+  let tt=0;
+  const bgLoop=()=>{const W=bg.width,H=bg.height;bx.clearRect(0,0,W,H);
+    const s1=[W*.12,H*.32],s2=[W*.12,H*.68],MR=Math.max(W,H)*1.2;
+    for(let r0=0;r0<MR;r0+=26){
+      const rad=(r0+tt*26)%MR;const al=Math.max(0,.22*(1-rad/MR));
+      bx.strokeStyle=`rgba(56,189,248,${al})`;bx.lineWidth=1.2;bx.beginPath();bx.arc(s1[0],s1[1],rad,0,Math.PI*2);bx.stroke();
+      bx.strokeStyle=`rgba(167,139,250,${al})`;bx.beginPath();bx.arc(s2[0],s2[1],rad,0,Math.PI*2);bx.stroke();
+    }
+    for(let x=0;x<W;x+=4){const y1=H*.9+Math.sin(x*.035-tt*.12)*10;const y2=H*.9+Math.sin(x*.035-tt*.12+Math.PI*0.6)*10;
+      bx.fillStyle=`rgba(125,211,252,${.10+.10*Math.abs(Math.cos(x*.02-tt*.05))})`;bx.fillRect(x,y1,3,3);
+      bx.fillStyle='rgba(196,181,253,.25)';bx.fillRect(x,y2,3,3)}
+    tt+=.6;bgRaf=requestAnimationFrame(bgLoop)};
+  cancelAnimationFrame(bgRaf);bgLoop();
+  for(let k=0;k<24;k++){const d=document.createElement('i');d.className='dot';d.style.cssText=`left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s;opacity:${.3+Math.random()*.7}`;bdEl.appendChild(d);dotsEl.push(d)}
+  const c=fx,x=c.getContext('2d');c.width=bdEl.clientWidth;c.height=bdEl.clientHeight;let P=[];const T=Math.PI*2;
+  const burst=(X,Y)=>{const h=30+Math.random()*30;for(let k=0;k<60;k++){const a=Math.random()*T,s=Math.random()*4+1;P.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h,g:.05,r:2})}};
+  const loop=()=>{x.clearRect(0,0,c.width,c.height);
+    if(Math.random()<.04)burst(Math.random()*c.width,Math.random()*c.height*.5);
+    P=P.filter(p=>p.l>0&&p.y<c.height+10);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.985;p.l-=.012;x.fillStyle=`hsla(${p.h},100%,65%,${Math.min(1,p.l)})`;x.beginPath();x.arc(p.x,p.y,p.r,0,T);x.fill()});
+    raf=requestAnimationFrame(loop)};
+  for(let k=0;k<3;k++)setTimeout(()=>burst(c.width*(.25+k*.25),c.height*.3),k*300);
+  cancelAnimationFrame(raf);loop();
+  // type the card one line after another
+  (async()=>{
+    await sleepT(500);
+    await typeText(nm,'MD. RONY HOSSAIN',60,token); await sleepT(300);
+    for(let k=0;k<MS.length;k++){ await typeText(ps[k],MS[k],22,token); await sleepT(260); }
+    await typeText(ty,'Thank You for Being an Inspiration, Sir.',34,token);
+  })();
+}
+function bdStop(){
+  typing++;bdEl.classList.remove('on');cancelAnimationFrame(raf);
+  dotsEl.forEach(d=>d.remove());dotsEl=[];
+  cancelAnimationFrame(bgRaf);
+  fx.getContext('2d').clearRect(0,0,fx.width,fx.height);
+}
+function go(k){
+  i=Math.max(0,Math.min(BD,k));
+  const isBd=i===BD;
+  img.style.display=isBd?'none':'block';
+  if(!isBd)img.src=SL[i];
+  if(isBd)bdStart();else bdStop();
+  n.textContent='Slide '+(i+1)+' / '+(BD+1);
+  [...t.children].forEach((c,j)=>c.classList.toggle('on',j===i));
+  t.children[i].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+document.getElementById('svp').onclick=()=>go(i-1);
+document.getElementById('svx').onclick=()=>go(i+1);
+document.getElementById('svf').onclick=()=>{const el=document.querySelector('.sv-stage');(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)};
+document.addEventListener('keydown',e=>{const sec=document.getElementById('slides');const r=sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+go(0);
+})();
+</script>
+ 
+</section>
+<section id="team" class="team"><h2>Group members</h2><div class="grid" id="tm"></div><p>Daffodil International University · Department of Software Engineering</p></section>
+ 
+<div id="cta"><p class="gold" style="font-size:1.5rem;margin:0 auto 20px">Before You Leave, We Have One More Special Surprise For You...</p><button class="btn" onclick="bday()">REVEAL THE SURPRISE 🎁</button></div>
+ 
+<div id="pres"><div id="sl"></div><div id="pc"><button class="btn" onclick="sn(-1)">Previous</button><div class="bar"><i id="pb"></i></div><span id="pi"></span><button class="btn" onclick="sn(1)">Next</button><button class="btn" onclick="pres(0)">Exit</button></div></div>
+ 
+<div id="bd"><canvas id="fx"></canvas><div class="in">
+<div class="ph"><img src="IMAGE_DATA_HERE" alt="Photo of our lecturer"><img src="IMAGE_DATA_HERE" alt="Photo of our lecturer"></div>
+<svg viewBox="0 0 200 170" width="220" role="img" aria-label="Birthday cake with candles"><ellipse cx="100" cy="160" rx="90" ry="8" fill="#000" opacity=".4"/><rect x="25" y="110" width="150" height="48" rx="8" fill="#b8801a"/><rect x="45" y="72" width="110" height="40" rx="8" fill="#e8a317"/><rect x="65" y="40" width="70" height="34" rx="8" fill="#f5c451"/><path d="M25 118q15 14 30 0t30 0 30 0 30 0 30 0" fill="none" stroke="#fff3b0" stroke-width="5"/><path d="M45 80q14 12 28 0t28 0 28 0" fill="none" stroke="#fff3b0" stroke-width="4"/><g fill="#fff"><rect x="78" y="22" width="6" height="20"/><rect x="97" y="22" width="6" height="20"/><rect x="116" y="22" width="6" height="20"/></g><g fill="#ff9a1f"><path class="fl" d="M81 20c-6-8 0-14 0-18 5 4 6 10 0 18z"/><path class="fl" style="animation-delay:.07s" d="M100 20c-6-8 0-14 0-18 5 4 6 10 0 18z"/><path class="fl" style="animation-delay:.12s" d="M119 20c-6-8 0-14 0-18 5 4 6 10 0 18z"/></g></svg>
+<h1 class="gold">HAPPY BIRTHDAY, SIR! ❤️</h1>
+<h2 class="gold" id="nm" style="letter-spacing:.06em"></h2><p style="color:#e8c777;margin:0 auto">Lecturer, Physics · Department of Software Engineering · Daffodil International University</p>
+<div id="ms" style="margin-top:28px"></div><h2 class="gold" id="ty" style="margin-top:30px;opacity:0">Thank You for Being an Inspiration, Sir.</h2>
+<div class="row" style="justify-content:center;margin-top:30px"><button class="btn" onclick="bdc()">Back to the site</button></div></div></div>
+ 
+<script>
+const $=s=>document.querySelector(s),T=Math.PI*2;
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+ 
+(()=>{const w=$('#wl');document.body.style.overflow='hidden';
+$('#wt').innerHTML=[...'Welcome'].map((c,i)=>`<span style="animation-delay:${.2+i*.12}s">${c}</span>`).join('');
+$('#rgs').innerHTML=[0,1,2,3].map(i=>`<i class="rg" style="animation-delay:${-i*1.5}s"></i>`).join('');
+const go=()=>{w.classList.add('out');document.body.style.overflow=''};$('#we').onclick=go;addEventListener('keydown',e=>{if(e.key=='Enter'&&!w.classList.contains('out'))go()})})();
+// theme
+let th=ld('th','dark');const ap=()=>{document.documentElement.dataset.theme=th;$('#th').textContent=th=='dark'?'☾':'☀'};ap();$('#th').onclick=()=>{th=th=='dark'?'light':'dark';sv('th',th);ap()};
+$('#tm').innerHTML=['Samiul','Tamim','Pranto','Lalalon','Nihal'].map(n=>`<div class="g"><div class="av">${n[0]}</div><h3>${n}</h3><p style="margin:auto">Software Engineering</p></div>`).join('');
+// hero ripples
+(()=>{const c=$('#hc'),x=c.getContext('2d');let t=0;function r(){c.width=c.clientWidth/4;c.height=c.clientHeight/4;const W=c.width,H=c.height,im=x.createImageData(W,H),a=H*.4,b=H*.6;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const r1=Math.hypot(i-W*.15,j-a),r2=Math.hypot(i-W*.15,j-b),v=(Math.cos(r1*.5-t)+Math.cos(r2*.5-t))/2,k=(j*W+i)*4,e=Math.max(0,v*.5+.5)*(1-i/W*.5);im.data[k]=30*e;im.data[k+1]=140*e;im.data[k+2]=255*e;im.data[k+3]=255}x.putImageData(im,0,0);t+=.06;requestAnimationFrame(r)}r()})();
+// calculator
+const UF={nm:1e-9,'μm':1e-6,mm:1e-3,m:1};
+const fm=v=>{const u=v>=1?['m',1]:v>=1e-3?['mm',1e-3]:v>=1e-6?['μm',1e-6]:['nm',1e-9];const n=+(v/u[1]).toPrecision(4);return (Number.isInteger(n)?n.toFixed(1):n)+' '+u[0]};
+function calc(){const n=[0,1,2].map(i=>$('#c'+i).value),u=[0,1,2].map(i=>$('#u'+i).value);
+ if(n.some(v=>v===''||isNaN(+v)))return out('Enter all three values.',1);if(n.some(v=>+v<=0))return out('Every value must be greater than zero.',1);
+ const[l,d,D]=n.map((v,i)=>+v*UF[u[i]]);if(d>=D)return out('Slit separation d must be much smaller than screen distance D.',1);
+ const b=l*D/d;$('#cr').className='big';$('#cr').textContent='β = '+fm(b);
+ $('#cs').textContent=`Step 1: convert to metres\n  λ = ${l.toExponential(3)} m\n  d = ${d.toExponential(3)} m\n  D = ${D.toExponential(3)} m\nStep 2: β = λD / d\n  β = (${l.toExponential(3)} × ${D}) / ${d.toExponential(3)}\nStep 3: β = ${b.toExponential(4)} m = ${fm(b)}\nBright fringes (d sinθ = mλ): y₁ = ${fm(b)}, y₂ = ${fm(2*b)}, y₃ = ${fm(3*b)}\nDark fringes (d sinθ = (m+½)λ): y₀ = ${fm(b/2)}, y₁ = ${fm(1.5*b)}, y₂ = ${fm(2.5*b)}  (from the centre)`}
+function out(m){$('#cr').className='big err';$('#cr').textContent=m;$('#cs').textContent=''}
+document.querySelectorAll('#calc input,#calc select').forEach(e=>e.oninput=calc);
+function ex(){[['c0',600],['c1',0.30],['c2',1.5]].forEach(([i,v])=>$('#'+i).value=v);$('#u0').value='nm';$('#u1').value='mm';$('#u2').value='m';calc()}calc();
+// simulator
+const sc=$('#sc'),sx=sc.getContext('2d'),W=sc.width,H=sc.height,SX=60;let t=0,run=true;
+const rgb=l=>{let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;return[r*255,g*255,b*255]};
+const sl=[0,1,2,3].map(i=>$('#s'+i));
+function sim(){const lam=+sl[0].value,dm=+sl[1].value,D=+sl[2].value,sp=+sl[3].value;
+ $('#v0').textContent=lam;$('#v1').textContent=dm;$('#v2').textContent=D;$('#v3').textContent=sp;
+ const lp=6+(lam-400)/300*8,k=T/lp,dp=8+(dm-.1)/.9*60,SC=SX+120+(D-.5)/2.5*170,cy=H/2,y1=cy-dp/2,y2=cy+dp/2,col=rgb(lam),im=sx.createImageData(W,H),w=t*k*1.2;
+ for(let j=0;j<H;j++)for(let i=0;i<SC;i++){let v;if(i<SX)v=Math.cos(k*i-w);else{const a=Math.hypot(i-SX,j-y1),b=Math.hypot(i-SX,j-y2);v=(Math.cos(k*a-w)+Math.cos(k*b-w))/2*Math.min(1,9/Math.sqrt((a+b)/2))}const e=Math.max(0,v*.5+.5),p=(j*W+i)*4;im.data[p]=col[0]*e;im.data[p+1]=col[1]*e;im.data[p+2]=col[2]*e;im.data[p+3]=255}
+ for(let i=SC;i<W;i++)for(let j=0;j<H;j++)im.data[(j*W+i)*4+3]=255;sx.putImageData(im,0,0);
+ sx.fillStyle='#8892b0';sx.fillRect(SX-2,0,4,y1-2);sx.fillRect(SX-2,y1+2,4,y2-y1-4);sx.fillRect(SX-2,y2+2,4,H);
+ for(let j=0;j<H;j++){const a=Math.hypot(SC-SX,j-y1),b=Math.hypot(SC-SX,j-y2),I=Math.cos(k*(a-b)/2)**2;sx.fillStyle=`rgb(${col[0]*I},${col[1]*I},${col[2]*I})`;sx.fillRect(SC,j,W-SC,1)}
+ sx.fillStyle='#e6ecff';sx.fillRect(SC-3,0,3,H);
+ const b=lam*1e-9*D/(dm*1e-3);$('#sb').textContent='β = λD/d = '+fm(b);
+ if(run)t+=sp;requestAnimationFrame(sim)}
+$('#pp').onclick=e=>{run=!run;e.target.textContent=run?'Pause':'Start'};
+$('#rs').onclick=()=>{[550,.4,1.5,1].forEach((v,i)=>sl[i].value=v);t=0;run=true;$('#pp').textContent='Pause'};sim();
+// lab
+const lc=$('#lc'),lx=lc.getContext('2d'),ls=$('#ls');let lt=0;
+function lp(v){ls.value=v}
+function lab(){const ph=+ls.value*Math.PI/180;$('#lp').textContent=ls.value;lx.clearRect(0,0,600,220);lx.fillStyle='#000';lx.fillRect(0,0,600,220);
+ const dr=(f,c,y,s)=>{lx.strokeStyle=c;lx.lineWidth=2;lx.beginPath();for(let x=0;x<=600;x+=3){const Y=y-f(x)*s;x?lx.lineTo(x,Y):lx.moveTo(x,Y)}lx.stroke()},A=1,w=x=>x*.04-lt;
+ dr(x=>Math.sin(w(x)),'#38bdf8',45,28);dr(x=>Math.sin(w(x)+ph),'#8b5cf6',110,28);dr(x=>Math.sin(w(x))+Math.sin(w(x)+ph),'#22d3ee',175,22);
+ lx.fillStyle='#93a0c8';lx.font='12px Sora';lx.fillText('Wave 1',8,14);lx.fillText('Wave 2',8,79);lx.fillText('Sum',8,144);
+ const amp=Math.abs(2*A*Math.cos(ph/2));$('#lr').textContent=`Resultant amplitude = 2A|cos(φ/2)| = ${amp.toFixed(2)}A → `+(amp>1.8?'constructive interference (bright fringe)':amp<.2?'destructive interference (dark fringe)':'partial interference');lt+=.05;requestAnimationFrame(lab)}lab();
+// photons
+const pc=$('#pc2'),px=pc.getContext('2d'),FR=60;let hits=[],q=0,tm=null;
+function samp(){const wp=$('#wp').checked;for(;;){const x=Math.random()*600,I=wp?1:Math.cos(Math.PI*(x-300)/FR)**2,e=Math.exp(-(((x-300)/170)**2));if(Math.random()<I*e)return x}}
+function drawP(){px.fillStyle='#000';px.fillRect(0,0,600,260);const bins=new Array(120).fill(0);hits.forEach(h=>{bins[Math.min(119,h.x/5|0)]++;px.fillStyle='#8be9ff';px.fillRect(h.x,h.y,2,2)});const m=Math.max(1,...bins);px.fillStyle='rgba(139,92,246,.8)';bins.forEach((b,i)=>px.fillRect(i*5,260-b/m*55,4,b/m*55));$('#pn').textContent=hits.length+' photons detected';
+ $('#pt').textContent=$('#wp').checked?'Which-path information is available, so the fringes vanish and the pattern is a smooth blob. (Idealized experiment.)':'No which-path information: the interference pattern builds up from random single detections.'}
+function tick(){const n=Math.min(q,Math.max(1,Math.round(q/100)));for(let i=0;i<n;i++)hits.push({x:samp(),y:10+Math.random()*180});q-=n;drawP();if(!q){clearInterval(tm);tm=null}}
+function ph(n){q+=n;if(!tm)tm=setInterval(tick,n<=60?110:30)}
+function phr(){q=0;hits=[];clearInterval(tm);tm=null;drawP()}$('#wp').onchange=phr;drawP();
+// quiz
+const Q=[["Who performed the double-slit experiment with light?",["Isaac Newton","Thomas Young","Albert Einstein","Max Planck"],1,"Thomas Young demonstrated light interference around 1801."],
+["What does the double-slit experiment show about light?",["It is only a particle","It behaves as a wave","It has no energy","It cannot travel in vacuum"],1,"Interference fringes are a wave property."],
+["Fringe width formula?",["β = λd/D","β = λD/d","β = dD/λ","β = D/λd"],1,"β = λD/d."],
+["λ = 600 nm, d = 0.30 mm, D = 1.5 m. What is β?",["1.5 mm","3.0 mm","6.0 mm","0.3 mm"],1,"β = (600×10⁻⁹ × 1.5) / (0.30×10⁻³) = 3.0×10⁻³ m."],
+["Condition for a bright fringe?",["Path difference = (m+½)λ","Path difference = mλ","Path difference = 0 only","Path difference = λ/4"],1,"Constructive interference needs a path difference of whole wavelengths."],
+["Condition for a dark fringe?",["Path difference = mλ","Path difference = (m+½)λ","Phase difference = 0","Equal amplitudes only"],1,"Destructive interference needs a half-integer number of wavelengths."],
+["If the slit separation d increases, fringe width…",["Increases","Decreases","Stays the same","Becomes zero"],1,"β is inversely proportional to d."],
+["If the wavelength increases, fringe width…",["Decreases","Increases","Stays the same","Disappears"],1,"β is proportional to λ."],
+["What happens when which-path information is obtained?",["Fringes get brighter","Interference pattern disappears","Photons stop","Wavelength doubles"],1,"In the idealized experiment, knowing the path removes interference."],
+["Which is an application of interference?",["Gravitational-wave detection","Boiling water","Nuclear fission","Sound recording only"],0,"Interferometers detect tiny changes via fringe shifts."]];
+let qs=ld('qz',{i:0,s:0,a:null});const qsave=()=>sv('qz',qs);
+function qd(){const n=Q.length;$('#qb').style.width=(Math.min(qs.i,n)/n*100)+'%';
+ if(qs.i>=n){$('#qp').textContent='Quiz complete';$('#qq').textContent=`Final score: ${qs.s} / ${n} (${Math.round(qs.s/n*100)}%)`;$('#qo').innerHTML='';$('#qe').textContent=qs.s>=8?'Excellent work.':qs.s>=5?'Good, review the formulas and try again.':'Revisit the sections above and retry.';$('#qn').style.display='none';return}
+ const c=Q[qs.i];$('#qp').textContent=`Question ${qs.i+1} of ${n} · Score ${qs.s}`;$('#qq').textContent=c[0];
+ $('#qo').innerHTML=c[1].map((o,j)=>`<button class="btn opt ${qs.a!==null?(j==c[2]?'ok':j==qs.a?'no':''):''}" ${qs.a!==null?'disabled':''} data-j="${j}">${o}</button>`).join('');
+ $('#qo').querySelectorAll('button').forEach(b=>b.onclick=()=>{qs.a=+b.dataset.j;if(qs.a==c[2])qs.s++;qsave();qd()});
+ $('#qe').textContent=qs.a!==null?(qs.a==c[2]?'Correct. ':'Not quite. ')+c[3]:'';const nb=$('#qn');nb.style.display=qs.a!==null?'':'none';nb.textContent=qs.i==Q.length-1?'See results':'Next question'}
+$('#qn').onclick=()=>{qs.i++;qs.a=null;qsave();qd()};function qr(){qs={i:0,s:0,a:null};qsave();qd()}qd();
+// presentation
+const S=[["Young’s Double-Slit Experiment","Exploring the wave nature of light and the foundations of quantum physics.<br><br>Samiul · Tamim · Pranto · Lalalon · Nihal<br>Daffodil International University, Software Engineering"],["Thomas Young","Around 1801, Thomas Young showed that light through two narrow slits forms bright and dark fringes, evidence for the wave nature of light."],["Experimental setup","Monochromatic source → barrier with two narrow slits (separation d) → observation screen at distance D."],["Interference","Constructive: path difference = mλ → bright fringe.<br>Destructive: path difference = (m + ½)λ → dark fringe."],["Fringe width","<span class='f' style='font-size:3rem;color:#22d3ee'>β = λD / d</span>"],["Worked example","λ = 600 nm, d = 0.30 mm, D = 1.5 m<br><span class='f' style='font-size:2.4rem;color:#22d3ee'>β = 3.0 mm</span>"],["Wave–particle duality","Single photons arrive as dots, and many detections build the interference pattern. Which-path information removes it."],["Modern applications","Optical interferometry · Gravitational-wave detection · Wavelength and distance measurement · Testing optical components"],["Thank you","Questions?"]];
+let si=0;function sr(){$('#sl').innerHTML=`<h2>${S[si][0]}</h2><p>${S[si][1]}</p>`;$('#pb').style.width=(si+1)/S.length*100+'%';$('#pi').textContent=`${si+1} / ${S.length}`}
+function sn(d){si=Math.max(0,Math.min(S.length-1,si+d));sr()}
+function pres(o){$('#pres').classList.toggle('on',!!o);if(o){si=0;sr();document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}
+addEventListener('keydown',e=>{if($('#pres').classList.contains('on')){if(e.key=='ArrowRight'||e.key==' ')sn(1);if(e.key=='ArrowLeft')sn(-1);if(e.key=='Escape')pres(0)}else if(e.key=='Escape')bdc()});
+// birthday
+const MS=["Dear MD. Rony Hossain Sir,","Happy Birthday!","Your knowledge, guidance, and inspiration make learning more meaningful.","Thank you for teaching us not only the principles of Physics but also the importance of curiosity, creativity, and scientific thinking.","May your life be filled with happiness, good health, success, and countless beautiful moments.","With respect and gratitude,","Your Students ❤️"];
+let raf=0,dots=[];
+function bday(){$('#bd').classList.add('on');document.body.style.overflow='hidden';$('#bd').scrollTop=0;
+ $('#nm').innerHTML=[...'MD. RONY HOSSAIN'].map((c,i)=>`<span style="animation-delay:${.8+i*.09}s">${c==' '?'&nbsp;':c}</span>`).join('');
+ $('#ms').innerHTML=MS.map((m,i)=>`<p class="msg" style="animation-delay:${2.6+i*1.4}s">${m}</p>`).join('');
+ const ty=$('#ty');ty.style.animation='none';ty.offsetWidth;ty.style.animation=`up 1.2s ${2.6+MS.length*1.4}s forwards`;
+ for(let i=0;i<30;i++){const d=document.createElement('i');d.className='dot';d.style.cssText=`left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s;opacity:${.3+Math.random()*.7}`;document.body.appendChild(d);dots.push(d)}
+ const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let P=[];
+ const burst=(X,Y)=>{const h=30+Math.random()*30;for(let i=0;i<80;i++){const a=Math.random()*T,s=Math.random()*4.5+1;P.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h,g:.05,r:2})}};
+ const loop=()=>{x.clearRect(0,0,c.width,c.height);if(Math.random()<.04)burst(Math.random()*c.width,Math.random()*c.height*.5);
+  if(Math.random()<.5)P.push({x:Math.random()*c.width,y:-8,vx:Math.random()*2-1,vy:1+Math.random()*2.5,l:3,h:35+Math.random()*30,g:0,r:4,c:1});
+  P=P.filter(p=>p.l>0&&p.y<c.height+10);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=p.c?1:.985;p.l-=p.c?.002:.012;x.fillStyle=`hsla(${p.h},100%,${p.c?60:65}%,${Math.min(1,p.l)})`;p.c?x.fillRect(p.x,p.y,p.r,p.r*1.8):(x.beginPath(),x.arc(p.x,p.y,p.r,0,T),x.fill())});raf=requestAnimationFrame(loop)};
+ for(let i=0;i<4;i++)setTimeout(()=>burst(c.width*(.2+i*.2),c.height*.3),i*250);cancelAnimationFrame(raf);loop()}
+function bdc(){$('#bd').classList.remove('on');document.body.style.overflow='';cancelAnimationFrame(raf);dots.forEach(d=>d.remove());dots=[]}
+</script></body></html>
+ 
